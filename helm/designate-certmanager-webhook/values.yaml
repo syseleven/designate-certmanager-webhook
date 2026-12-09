@@ -51,6 +51,39 @@ openstack:
   auth_url: ""
   domain_name: ""
 
+# tenantCredentials controls per-Issuer OpenStack credentials.
+#
+# Background: cert-manager only allows the webhook to use its ambient
+# (pod-level) credentials for ClusterIssuers. Challenges from namespaced
+# Issuers are refused unless they reference their
+# own OpenStack credentials via the webhook's config block:
+#
+#   dns01:
+#     webhook:
+#       groupName: acme.syseleven.de
+#       solverName: designatedns
+#       config:
+#         credentialsSecret: my-designate-credentials
+#
+# The referenced Secret must be in the same namespace as the Issuer and
+# carries the same OS_* keys as the platform's cloud-credentials secret.
+#
+#   enabled:    set to true to activate the per-Issuer credentials path.
+#               The chart then sets the DESIGNATE_TENANT_CREDENTIALS
+#               environment variable on the webhook pod. While disabled
+#               (default), any challenge referencing credentialsSecret is
+#               refused.
+#   clusterRole: if true (and enabled), the chart creates a cluster-wide
+#               ClusterRole and ClusterRoleBinding granting the webhook's
+#               ServiceAccount read (get) access to Secrets in all
+#               namespaces. If false, the operator must create per-namespace
+#               Roles/RoleBindings granting the webhook's ServiceAccount
+#               "get" on secrets in every namespace where the webhook is
+#               used.
+tenantCredentials:
+  enabled: false
+  clusterRole: true
+
 nameOverride: ""
 fullnameOverride: ""
 
