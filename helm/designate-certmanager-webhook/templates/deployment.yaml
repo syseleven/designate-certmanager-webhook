@@ -69,9 +69,15 @@ spec:
             - --tls-cert-file=/tls/tls.crt
             - --tls-private-key-file=/tls/tls.key
             - --secure-port=8443
-          {{- with .Values.extraEnvs }}
+          {{- if or .Values.tenantCredentials.enabled .Values.extraEnvs }}
           env:
+            {{- if .Values.tenantCredentials.enabled }}
+            - name: DESIGNATE_TENANT_CREDENTIALS
+              value: "true"
+            {{- end }}
+            {{- with .Values.extraEnvs }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           {{- if .Values.credentialsSecret }}
           envFrom:

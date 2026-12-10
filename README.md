@@ -136,6 +136,10 @@ spec:
           solverName: designatedns
 ```
 
+### Per-Issuer credentials (tenant credentials)
+
+Since this webhook is installed once per platform, it would otherwise solve every challenge with the platform's ambient credentials (the `cloud-credentials` secret), allowing any tenant that can create a namespaced Issuer to obtain certificates for any hostname in the platform's Designate zones. The webhook therefore follows cert-manager's ambient credentials model: ambient credentials are only used where cert-manager allows them (ClusterIssuers by default), and every other challenge is refused. Instead, an Issuer may reference its own OpenStack credentials via `config.credentialsSecret` (a Secret in the Issuer's namespace carrying the same `OS_*` keys as `cloud-credentials`). This feature is disabled by default; enable it with the helm value `tenantCredentials.enabled` (see `values.yaml`).
+
 ## Usage
 
 You are now ready to create your first certificate resource. The easiest way to accomplish this is to add an annotation to an Ingress rule. Please adapt this example for your own needs:

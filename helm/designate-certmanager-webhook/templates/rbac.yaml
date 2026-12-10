@@ -144,3 +144,51 @@ subjects:
     kind: ServiceAccount
     name: {{ include "designate-certmanager-webhook.fullname" . }}
     namespace: {{ .Release.Namespace }}
+{{- if and .Values.tenantCredentials.enabled .Values.tenantCredentials.clusterRole }}
+---
+# Grant the webhook permission to read per-Issuer OpenStack credentials
+# Secrets in any namespace. Tenants can
+# only leverage a Secret in a namespace where they can already create
+# Issuers; the webhook reads them from ch.ResourceNamespace only.
+#
+# If tenantCredentials.clusterRole is false, create per-namespace
+# Role/RoleBinding pairs granting the webhook's ServiceAccount "get" on
+# secrets instead.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "designate-certmanager-webhook.fullname" . }}:tenant-credentials-reader
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "designate-certmanager-webhook.name" . }}
+    chart: {{ include "designate-certmanager-webhook.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - 'secrets'
+    verbs:
+      - 'get'
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "designate-certmanager-webhook.fullname" . }}:tenant-credentials-reader
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "designate-certmanager-webhook.name" . }}
+    chart: {{ include "designate-certmanager-webhook.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "designate-certmanager-webhook.fullname" . }}:tenant-credentials-reader
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: {{ include "designate-certmanager-webhook.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
