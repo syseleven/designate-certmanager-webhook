@@ -7,7 +7,7 @@ require (
 	github.com/gophercloud/gophercloud v1.14.1
 	github.com/kubernetes-incubator/external-dns v0.5.12
 	github.com/sirupsen/logrus v1.9.3
-	k8s.io/client-go v0.36.2
+	k8s.io/client-go v0.38.0
 	sigs.k8s.io/controller-runtime v0.24.1
 )
 
